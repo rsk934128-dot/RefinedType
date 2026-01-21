@@ -38,7 +38,7 @@ const rephraseTextPrompt = ai.definePrompt({
   input: {schema: RephraseTextInputSchema},
   output: {schema: RephraseTextOutputSchema},
   tools: [shouldRephraseTool],
-  prompt: `You are an AI writing assistant tasked with rephrasing text to improve its clarity, style, and overall quality. Use the shouldRephraseTool to decide if the text needs to be rephrased.
+  prompt: `You are an AI writing assistant. Rephrase the text below to improve clarity and flow while preserving original meaning and tone. Use the shouldRephraseTool to decide if the text needs to be rephrased.
 
 Original Text: {{{text}}}
 

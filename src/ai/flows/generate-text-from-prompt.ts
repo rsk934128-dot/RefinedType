@@ -29,7 +29,9 @@ const generateTextPrompt = ai.definePrompt({
   name: 'generateTextPrompt',
   input: {schema: GenerateTextFromPromptInputSchema},
   output: {schema: GenerateTextFromPromptOutputSchema},
-  prompt: `Generate text based on the following prompt:\n\n{{{prompt}}}`, 
+  prompt: `You are a precise, professional writing assistant. Generate clear, structured, and concise text based on the user prompt.
+
+Prompt: {{{prompt}}}`,
 });
 
 const generateTextFromPromptFlow = ai.defineFlow(

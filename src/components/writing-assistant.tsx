@@ -5,7 +5,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Wand2, PenSquare, SpellCheck, Star, Trash2, Loader2, Copy } from 'lucide-react';
+import { Wand2, PenSquare, SpellCheck, Star, Trash2, Loader2, Copy, Undo } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 type ActiveTab = 'generate' | 'rephrase' | 'check';
@@ -16,6 +16,7 @@ export const WritingAssistant: FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [savedOutputs, setSavedOutputs] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<ActiveTab>('generate');
+  const [history, setHistory] = useState<string[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -29,8 +30,16 @@ export const WritingAssistant: FC = () => {
     }
   }, []);
 
+  const handleTabChange = (value: string) => {
+    setActiveTab(value as ActiveTab);
+    setHistory([]);
+  };
+
   const handleAiAction = async () => {
     setIsLoading(true);
+    if (outputText) {
+      setHistory(prev => [...prev, outputText]);
+    }
     setOutputText('');
     try {
       const apiEndpoints: Record<ActiveTab, string> = {
@@ -66,6 +75,14 @@ export const WritingAssistant: FC = () => {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleUndo = () => {
+    if (history.length > 0) {
+      const previousOutput = history[history.length - 1];
+      setOutputText(previousOutput);
+      setHistory(history.slice(0, -1));
     }
   };
 
@@ -122,7 +139,7 @@ export const WritingAssistant: FC = () => {
       <div className="lg:col-span-2 space-y-8">
         <Card className="overflow-hidden">
           <CardContent className="p-6">
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as ActiveTab)}>
+            <Tabs value={activeTab} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-3 mb-6">
                 <TabsTrigger value="generate"><Wand2 className="h-4 w-4 mr-2" /> Generate</TabsTrigger>
                 <TabsTrigger value="rephrase"><PenSquare className="h-4 w-4 mr-2" /> Rephrase</TabsTrigger>
@@ -173,6 +190,10 @@ export const WritingAssistant: FC = () => {
                             <div className="relative group">
                                 <p className="text-base leading-relaxed pr-20">{outputText}</p>
                                 <div className="absolute top-0 right-0 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleUndo} disabled={history.length === 0}>
+                                        <Undo className="w-4 h-4" />
+                                        <span className="sr-only">Undo</span>
+                                    </Button>
                                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopyToClipboard(outputText)}>
                                         <Copy className="w-4 h-4" />
                                         <span className="sr-only">Copy</span>
