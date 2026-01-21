@@ -21,34 +21,18 @@ const RephraseTextOutputSchema = z.object({
 });
 export type RephraseTextOutput = z.infer<typeof RephraseTextOutputSchema>;
 
-const shouldRephraseTool = ai.defineTool({
-  name: 'shouldRephraseTool',
-  description: 'Determines whether a given segment of text should be rephrased to improve clarity, style, and overall quality.',
-  inputSchema: z.object({
-    textSegment: z.string().describe('The segment of text to evaluate for rephrasing.'),
-  }),
-  outputSchema: z.boolean().describe('True if the text segment should be rephrased, false otherwise.'),
-}, async (input) => {
-  // In a real application, this would involve a more sophisticated analysis.
-  // For this example, we'll just return true if the text segment is longer than 20 words.
-  return input.textSegment.split(/\s+/).length > 20;
-});
-
 const rephraseTextPrompt = ai.definePrompt({
   name: 'rephraseTextPrompt',
   input: {schema: RephraseTextInputSchema},
   output: {schema: RephraseTextOutputSchema},
-  tools: [shouldRephraseTool],
-  prompt: `You are an AI writing assistant. Rephrase the text below to improve clarity and flow while preserving original meaning. Use the shouldRephraseTool to decide if the text needs to be rephrased.
+  prompt: `You are an AI writing assistant. Rephrase the text below to improve clarity and flow, while preserving the original meaning.
 {{#if tone}}
 Adopt a {{{tone}}} tone for the rephrased text.
 {{else}}
 Preserve the original tone of the text.
 {{/if}}
 
-Original Text: {{{text}}}
-
-Rephrased Text:`,
+Original Text: {{{text}}}`,
 });
 
 
