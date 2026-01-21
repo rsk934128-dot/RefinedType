@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type FC } from 'react';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,6 +18,7 @@ export const WritingAssistant: FC = () => {
   const [savedOutputs, setSavedOutputs] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<ActiveTab>('generate');
   const [history, setHistory] = useState<string[]>([]);
+  const [tone, setTone] = useState('professional');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -47,9 +49,15 @@ export const WritingAssistant: FC = () => {
         rephrase: '/api/rephrase',
         check: '/api/check',
       };
-      const body = activeTab === 'generate' ? { prompt: inputText } : { text: inputText };
+      
+      const endpoint = apiEndpoints[activeTab];
+      const body = activeTab === 'check' 
+        ? { text: inputText }
+        : activeTab === 'generate'
+        ? { prompt: inputText, tone }
+        : { text: inputText, tone };
 
-      const response = await fetch(apiEndpoints[activeTab], {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -58,8 +66,6 @@ export const WritingAssistant: FC = () => {
       });
 
       if (!response.ok) {
-        // We don't need to parse the error message here, as we'll show a generic one.
-        // The server-side route will log the detailed error.
         throw new Error(`Request failed with status ${response.status}`);
       }
       
@@ -149,11 +155,27 @@ export const WritingAssistant: FC = () => {
         <Card className="overflow-hidden">
           <CardContent className="p-6">
             <Tabs value={activeTab} onValueChange={handleTabChange}>
-              <TabsList className="grid w-full grid-cols-3 mb-6">
-                <TabsTrigger value="generate" disabled={isLoading}><Wand2 className="h-4 w-4 mr-2" /> Generate</TabsTrigger>
-                <TabsTrigger value="rephrase" disabled={isLoading}><PenSquare className="h-4 w-4 mr-2" /> Rephrase</TabsTrigger>
-                <TabsTrigger value="check" disabled={isLoading}><SpellCheck className="h-4 w-4 mr-2" /> Check</TabsTrigger>
-              </TabsList>
+              <div className="flex flex-wrap gap-4 items-center justify-between mb-6">
+                <TabsList className="grid flex-grow sm:flex-grow-0 grid-cols-3">
+                  <TabsTrigger value="generate" disabled={isLoading}><Wand2 className="h-4 w-4 mr-2" /> Generate</TabsTrigger>
+                  <TabsTrigger value="rephrase" disabled={isLoading}><PenSquare className="h-4 w-4 mr-2" /> Rephrase</TabsTrigger>
+                  <TabsTrigger value="check" disabled={isLoading}><SpellCheck className="h-4 w-4 mr-2" /> Check</TabsTrigger>
+                </TabsList>
+
+                {activeTab !== 'check' && (
+                  <Select value={tone} onValueChange={setTone} disabled={isLoading}>
+                    <SelectTrigger className="w-full sm:w-[180px]">
+                      <SelectValue placeholder="Select tone" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="professional">Professional</SelectItem>
+                      <SelectItem value="casual">Casual</SelectItem>
+                      <SelectItem value="academic">Academic</SelectItem>
+                      <SelectItem value="marketing">Marketing</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
 
               <div className="space-y-4">
                 <Textarea

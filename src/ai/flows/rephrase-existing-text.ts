@@ -12,6 +12,7 @@ import {z} from 'genkit';
 
 const RephraseTextInputSchema = z.object({
   text: z.string().describe('The text to be rephrased.'),
+  tone: z.string().optional().describe('The desired tone for the rephrased text.'),
 });
 export type RephraseTextInput = z.infer<typeof RephraseTextInputSchema>;
 
@@ -38,7 +39,12 @@ const rephraseTextPrompt = ai.definePrompt({
   input: {schema: RephraseTextInputSchema},
   output: {schema: RephraseTextOutputSchema},
   tools: [shouldRephraseTool],
-  prompt: `You are an AI writing assistant. Rephrase the text below to improve clarity and flow while preserving original meaning and tone. Use the shouldRephraseTool to decide if the text needs to be rephrased.
+  prompt: `You are an AI writing assistant. Rephrase the text below to improve clarity and flow while preserving original meaning. Use the shouldRephraseTool to decide if the text needs to be rephrased.
+{{#if tone}}
+Adopt a {{{tone}}} tone for the rephrased text.
+{{else}}
+Preserve the original tone of the text.
+{{/if}}
 
 Original Text: {{{text}}}
 

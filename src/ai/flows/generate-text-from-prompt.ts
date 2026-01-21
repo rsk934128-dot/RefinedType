@@ -13,6 +13,7 @@ import {z} from 'genkit';
 
 const GenerateTextFromPromptInputSchema = z.object({
   prompt: z.string().describe('The prompt to generate text from.'),
+  tone: z.string().optional().describe('The desired tone for the generated text.'),
 });
 export type GenerateTextFromPromptInput = z.infer<typeof GenerateTextFromPromptInputSchema>;
 
@@ -30,6 +31,9 @@ const generateTextPrompt = ai.definePrompt({
   input: {schema: GenerateTextFromPromptInputSchema},
   output: {schema: GenerateTextFromPromptOutputSchema},
   prompt: `You are a precise, professional writing assistant. Generate clear, structured, and concise text based on the user prompt.
+{{#if tone}}
+Adopt a {{{tone}}} tone.
+{{/if}}
 
 Prompt: {{{prompt}}}`,
 });

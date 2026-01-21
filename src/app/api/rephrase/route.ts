@@ -3,12 +3,12 @@ import { rephraseText } from '@/ai/flows/rephrase-existing-text';
 
 export async function POST(req: NextRequest) {
   try {
-    const { text } = await req.json();
+    const { text, tone } = await req.json();
     if (!text) {
       return NextResponse.json({ error: 'Text is required' }, { status: 400 });
     }
 
-    const result = await rephraseText({ text });
+    const result = await rephraseText({ text, tone });
     return NextResponse.json({ text: result.rephrasedText });
   } catch (error) {
     console.error('Error in /api/rephrase:', error);
