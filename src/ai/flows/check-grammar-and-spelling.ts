@@ -29,7 +29,7 @@ const prompt = ai.definePrompt({
   name: 'checkGrammarAndSpellingPrompt',
   input: {schema: CheckGrammarAndSpellingInputSchema},
   output: {schema: CheckGrammarAndSpellingOutputSchema},
-  prompt: `You are an expert editor. Correct grammar and spelling only. Do not rephrase or change meaning.
+  prompt: `You are an expert editor. Correct grammar and spelling only. Do not rephrase or change meaning. If no grammatical errors are found, return the original text unchanged.
 
 Text to correct:
 {{{text}}}`,

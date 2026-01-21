@@ -64,7 +64,16 @@ export const WritingAssistant: FC = () => {
       }
       
       const result = await response.json();
-      setOutputText(result.text);
+
+      if (activeTab === 'check' && result.text.trim() === inputText.trim()) {
+        toast({
+          title: "No corrections needed.",
+          description: "Your text appears to be grammatically correct.",
+        });
+        setOutputText('');
+      } else {
+        setOutputText(result.text);
+      }
 
     } catch (error) {
       console.error(`Error with action '${activeTab}':`, error);
@@ -141,9 +150,9 @@ export const WritingAssistant: FC = () => {
           <CardContent className="p-6">
             <Tabs value={activeTab} onValueChange={handleTabChange}>
               <TabsList className="grid w-full grid-cols-3 mb-6">
-                <TabsTrigger value="generate"><Wand2 className="h-4 w-4 mr-2" /> Generate</TabsTrigger>
-                <TabsTrigger value="rephrase"><PenSquare className="h-4 w-4 mr-2" /> Rephrase</TabsTrigger>
-                <TabsTrigger value="check"><SpellCheck className="h-4 w-4 mr-2" /> Check</TabsTrigger>
+                <TabsTrigger value="generate" disabled={isLoading}><Wand2 className="h-4 w-4 mr-2" /> Generate</TabsTrigger>
+                <TabsTrigger value="rephrase" disabled={isLoading}><PenSquare className="h-4 w-4 mr-2" /> Rephrase</TabsTrigger>
+                <TabsTrigger value="check" disabled={isLoading}><SpellCheck className="h-4 w-4 mr-2" /> Check</TabsTrigger>
               </TabsList>
 
               <div className="space-y-4">
