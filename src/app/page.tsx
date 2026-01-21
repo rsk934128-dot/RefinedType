@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Sparkles, Wand2, PenSquare, SpellCheck, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { RotatingBanners } from '@/components/rotating-banners';
 
 export default function LandingPage() {
   return (
@@ -30,21 +31,8 @@ export default function LandingPage() {
       {/* Main Content */}
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="text-center py-20 px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl md:text-6xl font-extrabold tracking-tight font-headline mb-4">
-            Clear, Confident Writing.
-            <br />
-            Powered by AI.
-          </h2>
-          <p className="max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground mb-8">
-            Bosra is a minimalist, professional AI writing partner that helps you generate ideas, rephrase text, and fix errors with confidence.
-          </p>
-          <Link href="/editor" passHref>
-            <Button size="lg">
-              Start Writing for Free
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
+        <section>
+          <RotatingBanners />
         </section>
 
         {/* Features Section */}
