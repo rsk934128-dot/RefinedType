@@ -8,10 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Wand2, PenSquare, SpellCheck, Star, Trash2, Loader2, Copy } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
-import { generateTextFromPrompt } from '@/ai/flows/generate-text-from-prompt';
-import { rephraseText } from '@/ai/flows/rephrase-existing-text';
-import { checkGrammarAndSpelling } from '@/ai/flows/check-grammar-and-spelling';
-
 type ActiveTab = 'generate' | 'rephrase' | 'check';
 
 export const WritingAssistant: FC = () => {
@@ -37,15 +33,33 @@ export const WritingAssistant: FC = () => {
     setIsLoading(true);
     setOutputText('');
     try {
-      let result;
+      const apiEndpoints: Record<ActiveTab, string> = {
+        generate: '/api/generate',
+        rephrase: '/api/rephrase',
+        check: '/api/check',
+      };
+      const body = activeTab === 'generate' ? { prompt: inputText } : { text: inputText };
+
+      const response = await fetch(apiEndpoints[activeTab], {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || `Request failed with status ${response.status}`);
+      }
+      
+      const result = await response.json();
+
       if (activeTab === 'generate') {
-        result = await generateTextFromPrompt({ prompt: inputText });
         setOutputText(result.generatedText);
       } else if (activeTab === 'rephrase') {
-        result = await rephraseText({ text: inputText });
         setOutputText(result.rephrasedText);
       } else {
-        result = await checkGrammarAndSpelling({ text: inputText });
         setOutputText(result.correctedText);
       }
     } catch (error) {
@@ -53,7 +67,7 @@ export const WritingAssistant: FC = () => {
       toast({
         variant: "destructive",
         title: "An error occurred",
-        description: `Failed to ${activeTab} text. Please try again.`,
+        description: error instanceof Error ? error.message : `Failed to ${activeTab} text. Please try again.`,
       });
     } finally {
       setIsLoading(false);
