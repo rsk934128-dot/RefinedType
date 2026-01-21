@@ -49,25 +49,20 @@ export const WritingAssistant: FC = () => {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `Request failed with status ${response.status}`);
+        // We don't need to parse the error message here, as we'll show a generic one.
+        // The server-side route will log the detailed error.
+        throw new Error(`Request failed with status ${response.status}`);
       }
       
       const result = await response.json();
+      setOutputText(result.text);
 
-      if (activeTab === 'generate') {
-        setOutputText(result.generatedText);
-      } else if (activeTab === 'rephrase') {
-        setOutputText(result.rephrasedText);
-      } else {
-        setOutputText(result.correctedText);
-      }
     } catch (error) {
       console.error(`Error with action '${activeTab}':`, error);
       toast({
         variant: "destructive",
         title: "An error occurred",
-        description: error instanceof Error ? error.message : `Failed to ${activeTab} text. Please try again.`,
+        description: "Bosra couldn’t generate a response right now. Please try again.",
       });
     } finally {
       setIsLoading(false);
@@ -162,7 +157,7 @@ export const WritingAssistant: FC = () => {
         </Card>
 
         {(isLoading || outputText) && (
-            <Card>
+            <Card className="transition-opacity duration-300 animate-in fade-in">
                 <CardHeader>
                     <CardTitle>Output</CardTitle>
                 </CardHeader>

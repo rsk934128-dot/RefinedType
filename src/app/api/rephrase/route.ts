@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await rephraseText({ text });
-    return NextResponse.json(result);
+    return NextResponse.json({ text: result.rephrasedText });
   } catch (error) {
     console.error('Error in /api/rephrase:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';

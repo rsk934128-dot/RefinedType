@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await generateTextFromPrompt({ prompt });
-    return NextResponse.json(result);
+    return NextResponse.json({ text: result.generatedText });
   } catch (error) {
     console.error('Error in /api/generate:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';

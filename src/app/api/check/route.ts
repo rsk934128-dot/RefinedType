@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await checkGrammarAndSpelling({ text });
-    return NextResponse.json(result);
+    return NextResponse.json({ text: result.correctedText });
   } catch (error) {
     console.error('Error in /api/check:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';

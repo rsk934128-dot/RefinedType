@@ -11,7 +11,7 @@ export default function Home() {
                 <Sparkles className="w-6 h-6 text-primary" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight font-headline">
-              RefinedType
+              Bosra
             </h1>
           </div>
         </div>

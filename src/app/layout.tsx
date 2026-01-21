@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'RefinedType',
-  description: 'An AI-powered writing assistant for generating and refining text.',
+  title: 'Bosra',
+  description: 'A minimalist, professional AI writing tool.',
 };
 
 export default function RootLayout({
