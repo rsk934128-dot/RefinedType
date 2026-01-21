@@ -1,0 +1,223 @@
+'use client';
+
+import { useState, useEffect, type FC } from 'react';
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Wand2, PenSquare, SpellCheck, Star, Trash2, Loader2, Copy } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
+
+import { generateTextFromPrompt } from '@/ai/flows/generate-text-from-prompt';
+import { rephraseText } from '@/ai/flows/rephrase-existing-text';
+import { checkGrammarAndSpelling } from '@/ai/flows/check-grammar-and-spelling';
+
+type ActiveTab = 'generate' | 'rephrase' | 'check';
+
+export const WritingAssistant: FC = () => {
+  const [inputText, setInputText] = useState('');
+  const [outputText, setOutputText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [savedOutputs, setSavedOutputs] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('generate');
+  const { toast } = useToast();
+
+  useEffect(() => {
+    try {
+      const storedOutputs = localStorage.getItem('refinedtype_saved_outputs');
+      if (storedOutputs) {
+        setSavedOutputs(JSON.parse(storedOutputs));
+      }
+    } catch (error) {
+      console.error("Failed to parse saved outputs from localStorage", error);
+    }
+  }, []);
+
+  const handleAiAction = async () => {
+    setIsLoading(true);
+    setOutputText('');
+    try {
+      let result;
+      if (activeTab === 'generate') {
+        result = await generateTextFromPrompt({ prompt: inputText });
+        setOutputText(result.generatedText);
+      } else if (activeTab === 'rephrase') {
+        result = await rephraseText({ text: inputText });
+        setOutputText(result.rephrasedText);
+      } else {
+        result = await checkGrammarAndSpelling({ text: inputText });
+        setOutputText(result.correctedText);
+      }
+    } catch (error) {
+      console.error(`Error with action '${activeTab}':`, error);
+      toast({
+        variant: "destructive",
+        title: "An error occurred",
+        description: `Failed to ${activeTab} text. Please try again.`,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSave = () => {
+    if (outputText && !savedOutputs.includes(outputText)) {
+      const newSavedOutputs = [outputText, ...savedOutputs];
+      setSavedOutputs(newSavedOutputs);
+      try {
+        localStorage.setItem('refinedtype_saved_outputs', JSON.stringify(newSavedOutputs));
+        toast({
+            title: "Saved!",
+            description: "The output has been saved.",
+        });
+      } catch (error) {
+        console.error("Failed to save to localStorage", error);
+      }
+    }
+  };
+
+  const handleDeleteSaved = (indexToDelete: number) => {
+    const newSavedOutputs = savedOutputs.filter((_, index) => index !== indexToDelete);
+    setSavedOutputs(newSavedOutputs);
+    try {
+        localStorage.setItem('refinedtype_saved_outputs', JSON.stringify(newSavedOutputs));
+    } catch (error) {
+        console.error("Failed to update localStorage", error);
+    }
+  };
+
+  const handleCopyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+        title: "Copied!",
+        description: "Text copied to clipboard.",
+    });
+  }
+
+  const isCurrentOutputSaved = outputText && savedOutputs.includes(outputText);
+
+  const placeholders: Record<ActiveTab, string> = {
+    generate: "e.g., Write a short story about a robot who discovers music.",
+    rephrase: "e.g., The decision was made to proceed with the project.",
+    check: "e.g., I has a good day at school."
+  };
+
+  const buttonLabels: Record<ActiveTab, string> = {
+    generate: "Generate",
+    rephrase: "Rephrase",
+    check: "Check"
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div className="lg:col-span-2 space-y-8">
+        <Card className="overflow-hidden">
+          <CardContent className="p-6">
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as ActiveTab)}>
+              <TabsList className="grid w-full grid-cols-3 mb-6">
+                <TabsTrigger value="generate"><Wand2 className="h-4 w-4 mr-2" /> Generate</TabsTrigger>
+                <TabsTrigger value="rephrase"><PenSquare className="h-4 w-4 mr-2" /> Rephrase</TabsTrigger>
+                <TabsTrigger value="check"><SpellCheck className="h-4 w-4 mr-2" /> Check</TabsTrigger>
+              </TabsList>
+
+              <div className="space-y-4">
+                <Textarea
+                  placeholder={placeholders[activeTab]}
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  className="min-h-[150px] md:min-h-[200px] text-base resize-none focus-visible:ring-primary"
+                />
+                <div className="flex justify-end">
+                    <Button
+                    onClick={handleAiAction}
+                    disabled={isLoading || !inputText.trim()}
+                    >
+                    {isLoading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Thinking...
+                        </>
+                    ) : (
+                       buttonLabels[activeTab]
+                    )}
+                    </Button>
+                </div>
+              </div>
+            </Tabs>
+          </CardContent>
+        </Card>
+
+        {(isLoading || outputText) && (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Output</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    {isLoading && !outputText ? (
+                        <div className="space-y-2 p-4">
+                            <div className="w-full h-4 bg-muted rounded animate-pulse"></div>
+                            <div className="w-5/6 h-4 bg-muted rounded animate-pulse mt-2"></div>
+                            <div className="w-3/4 h-4 bg-muted rounded animate-pulse mt-2"></div>
+                        </div>
+                    ) : (
+                        outputText && (
+                            <div className="relative group">
+                                <p className="text-base leading-relaxed pr-20">{outputText}</p>
+                                <div className="absolute top-0 right-0 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopyToClipboard(outputText)}>
+                                        <Copy className="w-4 h-4" />
+                                        <span className="sr-only">Copy</span>
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleSave} disabled={isCurrentOutputSaved}>
+                                        <Star className={`w-4 h-4 transition-colors ${isCurrentOutputSaved ? 'text-yellow-400 fill-current' : 'text-muted-foreground'}`} />
+                                        <span className="sr-only">Save</span>
+                                    </Button>
+                                </div>
+                            </div>
+                        )
+                    )}
+                </CardContent>
+            </Card>
+        )}
+      </div>
+
+      <div className="lg:sticky lg:top-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center text-xl">
+              <Star className="mr-2 h-5 w-5 text-yellow-400" />
+              Saved Outputs
+            </CardTitle>
+            <CardDescription>Your favorite generations are stored here.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {savedOutputs.length > 0 ? (
+              <ul className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+                {savedOutputs.map((item, index) => (
+                  <li key={index} className="p-4 bg-muted/50 rounded-lg flex justify-between items-start gap-2 group">
+                    <p className="text-sm flex-1 pt-1">{item}</p>
+                    <div className="flex flex-col items-center">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleCopyToClipboard(item)}>
+                            <Copy className="w-4 h-4" />
+                             <span className="sr-only">Copy saved item</span>
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleDeleteSaved(index)}>
+                            <Trash2 className="w-4 h-4" />
+                             <span className="sr-only">Delete saved item</span>
+                        </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="text-center py-8 px-4 border-2 border-dashed rounded-lg">
+                <p className="text-sm text-muted-foreground">No saved outputs yet.</p>
+                <p className="text-xs text-muted-foreground mt-1">Click the star on an output to save it.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
