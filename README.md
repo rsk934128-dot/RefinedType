@@ -2,6 +2,10 @@
 
 Bosra is a minimalist, professional AI writing partner designed to enhance your writing process. It focuses on providing a calm, controlled, and trustworthy environment for writers.
 
+<p align="center">
+  <img src="https://picsum.photos/seed/bosra-readme/1200/400" alt="Bosra AI Writing Assistant" data-ai-hint="writing minimalist" />
+</p>
+
 This project is built with Next.js, TypeScript, Tailwind CSS, and uses Genkit for its AI capabilities.
 
 ## Core Features (বর্তমান সক্ষমতা)
